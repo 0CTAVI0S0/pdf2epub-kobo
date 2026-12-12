@@ -16,18 +16,22 @@ Aplicación de escritorio (y CLI) para convertir PDFs de **texto** a **EPUB** o
 - Capítulos a mano (`Título :: primeras palabras`) o un capítulo por página.
 - Limpia cabeceras, pies de página y números de página repetidos.
 - Portada: imagen tuya o captura de la primera página del PDF.
-- OCR opcional con Tesseract si el PDF es un escaneo.
+- OCR opcional para PDFs escaneados (incluido en el ejecutable de Windows).
 - KEPUB (`.kepub.epub`) con `koboSpan` para el progreso de lectura en Kobo.
 - Conversión por lote y barra de progreso con cancelación.
 - Empaquetado a `.exe` (Windows) o binario/AppImage (Linux) con PyInstaller.
 
-## Requisitos
+## Instalación (usuarios finales, Windows)
 
-- Python 3.10 o superior
-- pip
-- Para OCR: [Tesseract](https://github.com/tesseract-ocr/tesseract) en el PATH
+1. Descarga `pdf2epub-kobo-windows.zip` desde la página de [Releases](../../releases).
+2. Extrae el ZIP en una carpeta.
+3. Ejecuta `pdf2epub-kobo.exe`.
 
-## Instalación
+No necesitas instalar Python ni Tesseract: el OCR (español e inglés) va incluido.
+
+## Instalación (para desarrolladores)
+
+Requiere Python 3.10+ y pip.
 
 ```bash
 git clone https://github.com/TU_USUARIO/pdf2epub-kobo.git
@@ -86,7 +90,7 @@ pytest tests/ -v
 
 ## Empaquetar
 
-Windows (genera `dist/pdf2epub-kobo.exe`):
+Windows (genera `dist/pdf2epub-kobo-windows.zip`, con tessdata OCR incluido):
 
 ```powershell
 powershell -File scripts/build_windows.ps1

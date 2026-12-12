@@ -39,6 +39,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from src.runtime_env import configure_tesseract
+
+    configure_tesseract()
     args = _build_parser().parse_args(argv)
     pdfs = [p.resolve() for p in args.pdfs]
     missing = [p for p in pdfs if not p.is_file()]

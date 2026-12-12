@@ -2,8 +2,14 @@ name: Build
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - "v*"
   release:
     types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   windows:
@@ -13,12 +19,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Preparar tessdata (spa + eng)
+        shell: pwsh
+        run: |
+          $buildDir = Join-Path $env:GITHUB_WORKSPACE "build\tessdata"
+          New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata" -OutFile (Join-Path $buildDir "eng.traineddata") -UseBasicParsing
+          Invoke-WebRequest -Uri "https://github.com/tesseract-ocr/tessdata_fast/raw/main/spa.traineddata" -OutFile (Join-Path $buildDir "spa.traineddata") -UseBasicParsing
+          "TESSDATA_BUNDLE_DIR=$buildDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - run: pip install -r requirements.txt pyinstaller
       - run: python -m PyInstaller --noconfirm pdf2epub.spec
+      - name: Comprimir zip
+        shell: pwsh
+        run: Compress-Archive -Path dist/pdf2epub-kobo -DestinationPath dist/pdf2epub-kobo-windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: pdf2epub-kobo-windows
-          path: dist/pdf2epub-kobo.exe
+          path: dist/pdf2epub-kobo-windows.zip
+      - name: Publicar en GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/pdf2epub-kobo-windows.zip
 
   linux:
     runs-on: ubuntu-latest

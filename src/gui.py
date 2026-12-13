@@ -8,7 +8,8 @@ import sys
 import traceback
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import QPointF, QRectF, Qt, QThread, Signal
+from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -216,6 +217,108 @@ def _card() -> QFrame:
     frame = QFrame()
     frame.setObjectName("card")
     return frame
+
+
+def _draw_app_icon_pixmap(size: int) -> QPixmap:
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.transparent)
+
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+
+    # Tarjeta redondeada de fondo.
+    margin = size * 0.035
+    card_rect = QRectF(margin, margin, size - 2 * margin, size - 2 * margin)
+    radius = size * 0.24
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor("#4cc2ff"))
+    painter.drawRoundedRect(card_rect, radius, radius)
+
+    simple = size <= 24
+
+    # Geometría del libro abierto.
+    cx = size / 2.0
+    book_w = size * (0.66 if simple else 0.60)
+    book_h = size * (0.46 if simple else 0.42)
+    left = cx - book_w / 2.0
+    right = cx + book_w / 2.0
+    top = (size - book_h) / 2.0 - size * 0.02
+    bottom = top + book_h
+    gap = max(1.0, size * (0.02 if simple else 0.032))
+    dip = book_h * 0.10
+
+    left_page = QPainterPath()
+    left_page.moveTo(cx - gap / 2.0, top + book_h * 0.06)
+    left_page.quadTo(
+        cx - book_w * 0.24, top - book_h * 0.03, left, top + book_h * 0.11
+    )
+    left_page.lineTo(left, bottom - book_h * 0.15)
+    left_page.quadTo(
+        cx - book_w * 0.24, bottom - dip * 0.2, cx - gap / 2.0, bottom - dip
+    )
+    left_page.closeSubpath()
+
+    right_page = QPainterPath()
+    right_page.moveTo(cx + gap / 2.0, top + book_h * 0.06)
+    right_page.quadTo(
+        cx + book_w * 0.24, top - book_h * 0.03, right, top + book_h * 0.11
+    )
+    right_page.lineTo(right, bottom - book_h * 0.15)
+    right_page.quadTo(
+        cx + book_w * 0.24, bottom - dip * 0.2, cx + gap / 2.0, bottom - dip
+    )
+    right_page.closeSubpath()
+
+    outline = QPen(QColor("#ffffff"), max(1.0, size * (0.085 if simple else 0.018)))
+    outline.setCapStyle(Qt.PenCapStyle.RoundCap)
+    outline.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    painter.setPen(outline)
+    painter.setBrush(QColor("#ffffff"))
+    painter.drawPath(left_page)
+
+    painter.setBrush(QColor("#ffffff" if simple else "#e3f6ff"))
+    painter.drawPath(right_page)
+
+    if not simple:
+        lines = QPen(QColor("#4cc2ff"), max(1.0, size * 0.026))
+        lines.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(lines)
+        inset = book_w * 0.115
+        for index in range(3):
+            y = top + book_h * (0.34 + index * 0.17)
+            painter.drawLine(
+                QPointF(left + inset, y),
+                QPointF(cx - gap / 2.0 - inset * 0.35, y),
+            )
+            painter.drawLine(
+                QPointF(cx + gap / 2.0 + inset * 0.35, y),
+                QPointF(right - inset, y),
+            )
+
+    painter.end()
+    return pixmap
+
+
+def _build_app_icon() -> QIcon:
+    icon = QIcon()
+    for size in (16, 20, 24, 32, 48, 256):
+        icon.addPixmap(_draw_app_icon_pixmap(size))
+    return icon
+
+
+def _set_windows_app_id() -> None:
+    if not sys.platform.startswith("win"):
+        return
+    try:
+        import ctypes
+
+        shell32 = ctypes.windll.shell32
+        shell32.SetCurrentProcessExplicitAppUserModelID.argtypes = [ctypes.c_wchar_p]
+        shell32.SetCurrentProcessExplicitAppUserModelID.restype = ctypes.c_long
+        shell32.SetCurrentProcessExplicitAppUserModelID("pdf2epub-kobo.app")
+    except Exception:
+        pass
 
 
 class MainWindow(QMainWindow):
@@ -1000,9 +1103,13 @@ class MainWindow(QMainWindow):
 
 
 def main() -> None:
+    _set_windows_app_id()
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
+    icon = _build_app_icon()
+    app.setWindowIcon(icon)
     window = MainWindow()
+    window.setWindowIcon(icon)
     window.resize(760, 860)
     window.show()
     sys.exit(app.exec())

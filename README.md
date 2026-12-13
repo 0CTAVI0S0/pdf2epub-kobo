@@ -3,6 +3,30 @@
 Aplicación de escritorio (y CLI) para convertir PDFs de **texto** a **EPUB** o
 **KEPUB**, listos para un Kobo u otro lector.
 
+## Origen de la aplicación
+
+La idea nació de mi hermana, una gran aficionada a la lectura. Cuando compró su
+Kobo descubrió que podía leer mucho más cómoda, pero no tantos libros como
+quería: el catálogo disponible en el formato nativo del lector no siempre era
+tan amplio como su lista de pendientes.
+
+Buscando alternativas, se topó con muchas páginas de nicho que ofrecían libros
+en formato EPUB, pero con un problema serio: eran sitios con publicidad
+agresiva, descargas dudosas y muy expuestos a virus. Para alguien sin
+experiencia identificando páginas maliciosas, el riesgo de terminar con un
+virus en el computador era alto. En cambio, encontrar el PDF de un libro suele
+ser más sencillo: muchas bibliotecas, universidades, editoriales, autores y
+catálogos de dominio público lo distribuyen así, y también es el formato en el
+que se guardan documentos y escaneos personales.
+
+La aplicación no busca ni descarga libros, ni reemplaza la compra o el préstamo
+legal: convierte a EPUB/KEPUB los PDFs que la persona ya tiene y puede usar
+—por ejemplo, de su propia biblioteca, de repositorios públicos o de materiales
+que un autor o una editorial comparte— para que se lean bien en el Kobo. El
+objetivo es el formato, no el contenido: adaptar un archivo que ya está en
+manos del lector a una pantalla de tinta electrónica, con capítulos, portada y
+progreso de lectura.
+
 ## Características
 
 - GUI: arrastra uno o varios PDFs, o selecciónalos con un click.

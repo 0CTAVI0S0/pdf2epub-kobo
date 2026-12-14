@@ -46,7 +46,7 @@ No necesitas instalar Python ni Tesseract: el OCR (español e inglés) va inclui
 Requiere Python 3.10+ y pip.
 
 ```bash
-git clone https://github.com/TU_USUARIO/pdf2epub-kobo.git
+git clone https://github.com/0CTAVI0S0/pdf2epub-kobo.git
 cd pdf2epub-kobo
 python3 -m venv .venv
 source .venv/bin/activate      # En Windows: .venv\Scripts\activate
